@@ -1,133 +1,202 @@
-import { useState } from 'react'
+import { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { API_BASE_URL, getAuthHeaders } from '../utils/auth';
 
-const formAwal = {
-  nama: '',
-  kategori: '',
-  kondisi: '',
-  harga: '',
-  lokasi: '',
-  status: 'Tersedia',
-  deskripsi: '',
-}
+export default function TambahBarang() {
+  const navigate = useNavigate();
+  const [formData, setFormData] = useState({
+    nama: '',
+    harga: '',
+    kategori: 'Elektronik',
+    kondisi: 'Bekas - Mulus',
+    lokasiCod: '',
+    kontak: '',
+    deskripsi: '',
+    gambar: '/images/headset.jpg',
+  });
+  const [error, setError] = useState('');
+  const [loading, setLoading] = useState(false);
 
-function Baris({ label, id, children }) {
-  return (
-    <div className="row mb-3">
-      <label htmlFor={id} className="col-sm-3 col-form-label">{label}:</label>
-      <div className="col-sm-9">{children}</div>
-    </div>
-  )
-}
+  const handleChange = (e) => {
+    const { name, value } = e.target;
+    setFormData((prev) => ({ ...prev, [name]: value }));
+  };
 
-function TambahBarang({ onTambah }) {
-  const [form, setForm] = useState(formAwal)
-  const [foto, setFoto] = useState('')
-  const [kunciFoto, setKunciFoto] = useState(0)
-  const [pesan, setPesan] = useState('')
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    setError('');
+    setLoading(true);
 
-  // Satu handler untuk semua input (controlled component)
-  function handleChange(e) {
-    setForm({ ...form, [e.target.name]: e.target.value })
-  }
+    try {
+      const payload = {
+        ...formData,
+        harga: Number(formData.harga),
+      };
 
-  function handleFoto(e) {
-    const file = e.target.files[0]
-    setFoto(file ? URL.createObjectURL(file) : '')
-  }
+      const response = await fetch(`${API_BASE_URL}/barang`, {
+        method: 'POST',
+        headers: getAuthHeaders(),
+        body: JSON.stringify(payload),
+      });
 
-  function handleReset() {
-    setForm(formAwal)
-    setFoto('')
-    setPesan('')
-    setKunciFoto(kunciFoto + 1)
-  }
+      const data = await response.json();
 
-  function handleSubmit(e) {
-    e.preventDefault()
-    if (form.nama.trim() === '' || form.harga === '') {
-      setPesan('Nama barang dan harga wajib diisi.')
-      return
+      if (response.status === 401) {
+        alert('Unauthorized (401): Anda harus login terlebih dahulu untuk menambah barang.');
+        navigate('/login');
+        return;
+      }
+
+      if (!response.ok) {
+        throw new Error(
+          Array.isArray(data.message) ? data.message.join(', ') : data.message || 'Gagal menambah barang',
+        );
+      }
+
+      alert('Barang berhasil ditambahkan!');
+      navigate('/barang');
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setLoading(false);
     }
-    onTambah({
-      ...form,
-      nama: form.nama.trim(),
-      harga: Number(form.harga),
-      kategori: form.kategori || 'Lainnya',
-      kondisi: form.kondisi || 'Baik',
-      lokasi: form.lokasi || 'Telkom University',
-      gambar: foto,
-    })
-  }
+  };
 
   return (
-    <div className="card shadow-sm">
-      <div className="card-body">
-        {pesan && <div className="alert alert-danger">{pesan}</div>}
-        <form onSubmit={handleSubmit}>
-          <Baris label="Nama Barang" id="nama">
-            <input type="text" className="form-control" id="nama" name="nama"
-              value={form.nama} onChange={handleChange}
-              placeholder="Contoh: Kalkulator Casio" />
-          </Baris>
-          <Baris label="Kategori" id="kategori">
-            <select className="form-control" id="kategori" name="kategori"
-              value={form.kategori} onChange={handleChange}>
-              <option value="">Pilih Kategori</option>
-              <option>Akademik</option>
-              <option>Elektronik</option>
-              <option>Fashion</option>
-              <option>Peralatan Kos</option>
-              <option>Olahraga</option>
-              <option>Lainnya</option>
-            </select>
-          </Baris>
-          <Baris label="Kondisi" id="kondisi">
-            <select className="form-control" id="kondisi" name="kondisi"
-              value={form.kondisi} onChange={handleChange}>
-              <option value="">Pilih Kondisi</option>
-              <option>Seperti Baru</option>
-              <option>Sangat Baik</option>
-              <option>Baik</option>
-              <option>Cukup</option>
-            </select>
-          </Baris>
-          <Baris label="Harga (Rp)" id="harga">
-            <input type="number" min="0" className="form-control" id="harga" name="harga"
-              value={form.harga} onChange={handleChange} placeholder="Contoh: 80000" />
-          </Baris>
-          <Baris label="Lokasi" id="lokasi">
-            <input type="text" className="form-control" id="lokasi" name="lokasi"
-              value={form.lokasi} onChange={handleChange}
-              placeholder="Contoh: Telkom University" />
-          </Baris>
-          <Baris label="Status" id="status">
-            <select className="form-control" id="status" name="status"
-              value={form.status} onChange={handleChange}>
-              <option>Tersedia</option>
-              <option>Dipesan</option>
-              <option>Terjual</option>
-            </select>
-          </Baris>
-          <Baris label="Foto Barang" id="foto">
-            <input type="file" className="form-control" id="foto" accept="image/*"
-              key={kunciFoto} onChange={handleFoto} />
-            {foto && <img src={foto} alt="Pratinjau" className="img-thumbnail mt-2" width="120" />}
-          </Baris>
-          <Baris label="Deskripsi" id="deskripsi">
-            <textarea className="form-control" id="deskripsi" name="deskripsi" rows="5"
-              value={form.deskripsi} onChange={handleChange}
-              placeholder="Jelaskan kondisi barang..."></textarea>
-          </Baris>
-          <div className="row">
-            <div className="col-sm-9 offset-sm-3">
-              <button type="submit" className="btn btn-success me-2">Publikasikan</button>
-              <button type="button" className="btn btn-secondary" onClick={handleReset}>Reset</button>
-            </div>
-          </div>
-        </form>
-      </div>
-    </div>
-  )
-}
+    <div className="max-w-xl mx-auto bg-white p-6 rounded-xl shadow-md border border-gray-100">
+      <h2 className="text-2xl font-bold text-gray-800 mb-1">Tambah Barang Jualan</h2>
+      <p className="text-sm text-gray-500 mb-6">
+        Endpoint privat (<code className="text-blue-600">POST /barang</code>) &mdash; memerlukan token JWT.
+      </p>
 
-export default TambahBarang
+      {error && (
+        <div className="mb-4 p-3 rounded-lg bg-red-50 text-red-600 text-sm border border-red-200">
+          {error}
+        </div>
+      )}
+
+      <form onSubmit={handleSubmit} className="space-y-4">
+        <div>
+          <label className="block text-sm font-medium text-gray-700 mb-1">Nama Barang</label>
+          <input
+            type="text"
+            name="nama"
+            required
+            value={formData.nama}
+            onChange={handleChange}
+            placeholder="Contoh: Kalkulator Scientific Casio fx-991EX"
+            className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+          />
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div>
+            <label className="block text-sm font-medium text-gray-700 mb-1">Harga (Rp)</label>
+            <input
+              type="number"
+              name="harga"
+              required
+              min={0}
+              value={formData.harga}
+              onChange={handleChange}
+              placeholder="150000"
+              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+            />
+          </div>
+
+          <div>
+            <label className="block text-sm font-medium text-gray-700 mb-1">Kategori</label>
+            <select
+              name="kategori"
+              value={formData.kategori}
+              onChange={handleChange}
+              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+            >
+              <option value="Elektronik">Elektronik</option>
+              <option value="Buku & Alat Tulis">Buku & Alat Tulis</option>
+              <option value="Fashion">Fashion</option>
+              <option value="Perlengkapan Kos">Perlengkapan Kos</option>
+              <option value="Lainnya">Lainnya</option>
+            </select>
+          </div>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div>
+            <label className="block text-sm font-medium text-gray-700 mb-1">Kondisi</label>
+            <input
+              type="text"
+              name="kondisi"
+              required
+              value={formData.kondisi}
+              onChange={handleChange}
+              placeholder="Bekas - Mulus"
+              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+            />
+          </div>
+
+          <div>
+            <label className="block text-sm font-medium text-gray-700 mb-1">Lokasi COD Kampus</label>
+            <input
+              type="text"
+              name="lokasiCod"
+              required
+              value={formData.lokasiCod}
+              onChange={handleChange}
+              placeholder="Gedung TULT / Telkom University Landmark Tower"
+              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+            />
+          </div>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div>
+            <label className="block text-sm font-medium text-gray-700 mb-1">Kontak WhatsApp</label>
+            <input
+              type="text"
+              name="kontak"
+              required
+              value={formData.kontak}
+              onChange={handleChange}
+              placeholder="081234567890"
+              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+            />
+          </div>
+
+          <div>
+            <label className="block text-sm font-medium text-gray-700 mb-1">URL / Path Gambar</label>
+            <input
+              type="text"
+              name="gambar"
+              value={formData.gambar}
+              onChange={handleChange}
+              placeholder="/images/kalkulator.jpg"
+              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+            />
+          </div>
+        </div>
+
+        <div>
+          <label className="block text-sm font-medium text-gray-700 mb-1">Deskripsi Barang</label>
+          <textarea
+            name="deskripsi"
+            rows={3}
+            required
+            value={formData.deskripsi}
+            onChange={handleChange}
+            placeholder="Jelaskan kelengkapan, minus (jika ada), dan waktu COD..."
+            className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+          />
+        </div>
+
+        <button
+          type="submit"
+          disabled={loading}
+          className="w-full py-2.5 px-4 bg-blue-600 hover:bg-blue-700 text-white font-semibold rounded-lg transition disabled:opacity-50"
+        >
+          {loading ? 'Menyimpan...' : 'Pasang Iklan Barang'}
+        </button>
+      </form>
+    </div>
+  );
+}

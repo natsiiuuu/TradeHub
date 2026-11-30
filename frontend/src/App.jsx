@@ -5,6 +5,8 @@ import Beranda from './pages/Beranda'
 import SemuaBarang from './pages/SemuaBarang'
 import DetailBarang from './pages/DetailBarang'
 import JualBarang from './pages/JualBarang'
+import Login from './pages/Login'
+import Register from './pages/Register'
 
 const dataAwal = [
   { id: 1, nama: 'Kalkulator Casio FX-991ES Plus', kategori: 'Akademik', kondisi: 'Bekas - Baik', harga: 80000, lokasi: 'Telkom University', status: 'Tersedia', gambar: '/images/kalkulator.jpg', deskripsi: 'Kalkulator dalam kondisi baik dan berfungsi normal. Ada sedikit goresan pada bagian luar akibat pemakaian.', penjual: 'Fattan', prodi: 'Rekayasa Perangkat Lunak', tanggal: '27 September 2026' },
@@ -51,6 +53,8 @@ function App() {
         } />
         <Route path="/barang/:id" element={<DetailBarang barang={barang} onHapus={hapusBarang} />} />
         <Route path="/jual" element={<JualBarang onTambah={tambahBarang} />} />
+        <Route path="/login" element={<Login />} />
+        <Route path="/register" element={<Register />} />
       </Routes>
       <footer className="bg-tradehub text-white text-center py-3 mt-4">
         <p className="mb-0">&copy; 2026 TradeHub - Forum Jual Beli Mahasiswa</p>
