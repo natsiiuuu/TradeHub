@@ -81,3 +81,14 @@ Buka http://localhost:5173 (backend di http://localhost:3000).
 ![Ubah status](docs/screenshots/20-alur-ubah.png)
 ![Hapus barang](docs/screenshots/21-alur-hapus.png)
 ![Backend mati](docs/screenshots/22-error-backend-mati.png)
+
+## Tech Stack
+- **Frontend:** React, Vite, React Router, Bootstrap 5, Vitest
+- **Backend:** NestJS, Prisma ORM, PostgreSQL, JWT Auth, Helmet, Throttler
+
+## Cara Menjalankan Unit Test (Frontend)
+```
+cd frontend
+npm install
+npm test
+```
