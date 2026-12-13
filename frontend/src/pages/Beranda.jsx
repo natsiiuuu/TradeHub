@@ -3,7 +3,7 @@ import KategoriList from '../components/KategoriList'
 import DaftarBarang from '../components/DaftarBarang'
 import BarangDariApi from '../components/BarangDariApi'
 
-function Beranda({ pencarian, onCari, kategoriAktif, onPilihKategori, daftar, adaData }) {
+function Beranda({ pencarian, onCari, kategoriAktif, onPilihKategori, daftar, adaData, loading, error, onCobaLagi }) {
   return (
     <>
       <Hero pencarian={pencarian} onCari={onCari} />
@@ -12,7 +12,7 @@ function Beranda({ pencarian, onCari, kategoriAktif, onPilihKategori, daftar, ad
         <KategoriList aktif={kategoriAktif} onPilih={onPilihKategori} />
 
         <h4 className="text-tradehub fw-bold mb-3">Barang Terbaru</h4>
-        <DaftarBarang daftar={daftar} adaData={adaData} />
+        <DaftarBarang daftar={daftar} adaData={adaData} loading={loading} error={error} onCobaLagi={onCobaLagi} />
 
         <h4 className="text-tradehub fw-bold mt-5 mb-3">Rekomendasi Barang dari Katalog Luar</h4>
         <BarangDariApi />

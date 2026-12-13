@@ -1,6 +1,8 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { API_BASE_URL, getAuthHeaders } from '../utils/auth';
+import { KATEGORI, KONDISI, terapkanDraf } from '../utils/drafAi';
+import IsiDenganAi from './IsiDenganAi';
 
 export default function TambahBarang() {
   const navigate = useNavigate();
@@ -8,18 +10,28 @@ export default function TambahBarang() {
     nama: '',
     harga: '',
     kategori: 'Elektronik',
-    kondisi: 'Bekas - Mulus',
-    lokasiCod: '',
+    kondisi: '',
+    lokasi: '',
+    negosiasi: false,
     kontak: '',
     deskripsi: '',
     gambar: '/images/headset.jpg',
   });
+  // null = belum ada draf; selain itu berisi field yang diisi dan yang perlu dicek
+  const [infoDraf, setInfoDraf] = useState(null);
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
 
   const handleChange = (e) => {
-    const { name, value } = e.target;
-    setFormData((prev) => ({ ...prev, [name]: value }));
+    const { name, type, value, checked } = e.target;
+    setFormData((prev) => ({ ...prev, [name]: type === 'checkbox' ? checked : value }));
+  };
+
+  // Draf AI hanya mengisi state form. Tidak ada penyimpanan di sini.
+  const handleDraf = (draf) => {
+    const { formData: formBaru, terisi } = terapkanDraf(formData, draf);
+    setFormData(formBaru);
+    setInfoDraf({ terisi, perluDicek: draf.perluDicek });
   };
 
   const handleSubmit = async (e) => {
@@ -62,37 +74,50 @@ export default function TambahBarang() {
     }
   };
 
-  return (
-    <div className="max-w-xl mx-auto bg-white p-6 rounded-xl shadow-md border border-gray-100">
-      <h2 className="text-2xl font-bold text-gray-800 mb-1">Tambah Barang Jualan</h2>
-      <p className="text-sm text-gray-500 mb-6">
-        Endpoint privat (<code className="text-blue-600">POST /barang</code>) &mdash; memerlukan token JWT.
-      </p>
+  // Tandai field yang gagal dibaca AI agar pengguna memeriksanya
+  const kelas = (field, dasar = 'form-control') =>
+    infoDraf?.perluDicek.includes(field) ? `${dasar} border-warning border-2` : dasar;
 
-      {error && (
-        <div className="mb-4 p-3 rounded-lg bg-red-50 text-red-600 text-sm border border-red-200">
-          {error}
+  return (
+    <div>
+      <IsiDenganAi onDraf={handleDraf} />
+
+      {infoDraf && infoDraf.terisi.length > 0 && (
+        <div className="alert alert-info" role="status">
+          <strong>Ini draf dari AI dan belum disimpan.</strong> Periksa setiap isian, lalu tekan
+          &quot;Pasang Iklan Barang&quot; jika sudah benar.
+          {infoDraf.perluDicek.length > 0 && (
+            <> Tidak terbaca dan perlu Anda cek sendiri: {infoDraf.perluDicek.join(', ')}.</>
+          )}
+        </div>
+      )}
+      {infoDraf && infoDraf.terisi.length === 0 && (
+        <div className="alert alert-warning" role="status">
+          AI tidak menemukan informasi barang di teks itu. Isian form tidak diubah.
         </div>
       )}
 
-      <form onSubmit={handleSubmit} className="space-y-4">
-        <div>
-          <label className="block text-sm font-medium text-gray-700 mb-1">Nama Barang</label>
-          <input
-            type="text"
-            name="nama"
-            required
-            value={formData.nama}
-            onChange={handleChange}
-            placeholder="Contoh: Kalkulator Scientific Casio fx-991EX"
-            className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
-          />
-        </div>
-
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">Harga (Rp)</label>
+      <form onSubmit={handleSubmit} className="card shadow-sm">
+        <div className="card-body row g-3">
+          <div className="col-12">
+            <label htmlFor="nama" className="form-label fw-semibold">Nama Barang</label>
             <input
+              id="nama"
+              type="text"
+              name="nama"
+              required
+              minLength={3}
+              value={formData.nama}
+              onChange={handleChange}
+              placeholder="Contoh: Kalkulator Scientific Casio fx-991EX"
+              className={kelas('nama')}
+            />
+          </div>
+
+          <div className="col-md-4">
+            <label htmlFor="harga" className="form-label fw-semibold">Harga (Rp)</label>
+            <input
+              id="harga"
               type="number"
               name="harga"
               required
@@ -100,102 +125,119 @@ export default function TambahBarang() {
               value={formData.harga}
               onChange={handleChange}
               placeholder="150000"
-              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+              className={kelas('harga')}
             />
+            <div className="form-check mt-2">
+              <input
+                id="negosiasi"
+                type="checkbox"
+                name="negosiasi"
+                checked={formData.negosiasi}
+                onChange={handleChange}
+                className={kelas('negosiasi', 'form-check-input')}
+              />
+              <label htmlFor="negosiasi" className="form-check-label">Bisa nego</label>
+            </div>
           </div>
 
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">Kategori</label>
+          <div className="col-md-4">
+            <label htmlFor="kategori" className="form-label fw-semibold">Kategori</label>
             <select
+              id="kategori"
               name="kategori"
               value={formData.kategori}
               onChange={handleChange}
-              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+              className={kelas('kategori', 'form-select')}
             >
-              <option value="Elektronik">Elektronik</option>
-              <option value="Buku & Alat Tulis">Buku & Alat Tulis</option>
-              <option value="Fashion">Fashion</option>
-              <option value="Perlengkapan Kos">Perlengkapan Kos</option>
-              <option value="Lainnya">Lainnya</option>
+              {KATEGORI.map((k) => (
+                <option key={k} value={k}>{k}</option>
+              ))}
             </select>
           </div>
-        </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">Kondisi</label>
-            <input
-              type="text"
+          <div className="col-md-4">
+            <label htmlFor="kondisi" className="form-label fw-semibold">Kondisi</label>
+            <select
+              id="kondisi"
               name="kondisi"
               required
               value={formData.kondisi}
               onChange={handleChange}
-              placeholder="Bekas - Mulus"
-              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
-            />
+              className={kelas('kondisi', 'form-select')}
+            >
+              <option value="">Pilih kondisi</option>
+              {KONDISI.map((k) => (
+                <option key={k} value={k}>{k}</option>
+              ))}
+            </select>
           </div>
 
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">Lokasi COD Kampus</label>
+          <div className="col-md-6">
+            <label htmlFor="lokasi" className="form-label fw-semibold">Lokasi COD Kampus</label>
             <input
+              id="lokasi"
               type="text"
-              name="lokasiCod"
+              name="lokasi"
               required
-              value={formData.lokasiCod}
+              value={formData.lokasi}
               onChange={handleChange}
               placeholder="Gedung TULT / Telkom University Landmark Tower"
-              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+              className={kelas('lokasi')}
             />
           </div>
-        </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">Kontak WhatsApp</label>
+          <div className="col-md-6">
+            <label htmlFor="kontak" className="form-label fw-semibold">Kontak WhatsApp</label>
             <input
+              id="kontak"
               type="text"
               name="kontak"
               required
+              maxLength={30}
               value={formData.kontak}
               onChange={handleChange}
               placeholder="081234567890"
-              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+              className="form-control"
             />
           </div>
 
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">URL / Path Gambar</label>
+          <div className="col-12">
+            <label htmlFor="gambar" className="form-label fw-semibold">URL / Path Gambar</label>
             <input
+              id="gambar"
               type="text"
               name="gambar"
               value={formData.gambar}
               onChange={handleChange}
               placeholder="/images/kalkulator.jpg"
-              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+              className="form-control"
             />
           </div>
-        </div>
 
-        <div>
-          <label className="block text-sm font-medium text-gray-700 mb-1">Deskripsi Barang</label>
-          <textarea
-            name="deskripsi"
-            rows={3}
-            required
-            value={formData.deskripsi}
-            onChange={handleChange}
-            placeholder="Jelaskan kelengkapan, minus (jika ada), dan waktu COD..."
-            className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
-          />
-        </div>
+          <div className="col-12">
+            <label htmlFor="deskripsi" className="form-label fw-semibold">Deskripsi Barang</label>
+            <textarea
+              id="deskripsi"
+              name="deskripsi"
+              rows={3}
+              required
+              maxLength={500}
+              value={formData.deskripsi}
+              onChange={handleChange}
+              placeholder="Jelaskan kelengkapan, minus (jika ada), dan waktu COD..."
+              className={kelas('deskripsi')}
+            />
+          </div>
 
-        <button
-          type="submit"
-          disabled={loading}
-          className="w-full py-2.5 px-4 bg-blue-600 hover:bg-blue-700 text-white font-semibold rounded-lg transition disabled:opacity-50"
-        >
-          {loading ? 'Menyimpan...' : 'Pasang Iklan Barang'}
-        </button>
+          <div className="col-12">
+            {error && (
+              <div className="alert alert-danger py-2" role="alert">{error}</div>
+            )}
+            <button type="submit" disabled={loading} className="btn btn-primary w-100 fw-semibold">
+              {loading ? 'Menyimpan...' : 'Pasang Iklan Barang'}
+            </button>
+          </div>
+        </div>
       </form>
     </div>
   );

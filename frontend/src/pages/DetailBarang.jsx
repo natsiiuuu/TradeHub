@@ -1,6 +1,21 @@
 import { useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { API_BASE_URL, getAuthHeaders } from '../utils/auth';
+import { formatRupiah } from '../utils/barangHelper';
+import { KONDISI } from '../utils/drafAi';
+
+// Field yang bisa diubah, namanya sama dengan UpdateBarangDto di backend
+const keEditForm = (barang) => ({
+  nama: barang.nama ?? '',
+  harga: barang.harga ?? '',
+  kondisi: barang.kondisi ?? '',
+  lokasi: barang.lokasi ?? '',
+  kontak: barang.kontak ?? '',
+  deskripsi: barang.deskripsi ?? '',
+});
+
+const ambilPesan = (data, cadangan) =>
+  Array.isArray(data.message) ? data.message.join(', ') : data.message || cadangan;
 
 export default function DetailBarang() {
   const { id } = useParams();
@@ -10,13 +25,7 @@ export default function DetailBarang() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [isEditing, setIsEditing] = useState(false);
-  const [editForm, setEditForm] = useState({
-    nama: '',
-    harga: '',
-    kondisi: '',
-    lokasiCod: '',
-    deskripsi: '',
-  });
+  const [editForm, setEditForm] = useState(keEditForm({}));
 
   useEffect(() => {
     const fetchDetail = async () => {
@@ -25,17 +34,9 @@ export default function DetailBarang() {
         if (!response.ok) {
           throw new Error('Barang tidak ditemukan');
         }
-        const data = await response.json();
-        setBarang(data);
-        setEditForm({
-          nama: data.nama || '',
-          harga: data.harga || '',
-          kondisi: data.kondisi || '',
-          lokasiCod: data.lokasiCod || '',
-          deskripsi: data.deskripsi || '',
-        });
+        setBarang(await response.json());
       } catch (err) {
-        setError(err.message);
+        setError(err instanceof TypeError ? 'Tidak dapat terhubung ke server.' : err.message);
       } finally {
         setLoading(false);
       }
@@ -43,6 +44,16 @@ export default function DetailBarang() {
 
     fetchDetail();
   }, [id]);
+
+  const handleChange = (e) => {
+    const { name, value } = e.target;
+    setEditForm((prev) => ({ ...prev, [name]: value }));
+  };
+
+  const mulaiEdit = () => {
+    setEditForm(keEditForm(barang));
+    setIsEditing(true);
+  };
 
   const handleUpdate = async (e) => {
     e.preventDefault();
@@ -64,7 +75,7 @@ export default function DetailBarang() {
 
       const updated = await response.json();
       if (!response.ok) {
-        throw new Error(updated.message || 'Gagal memperbarui barang');
+        throw new Error(ambilPesan(updated, 'Gagal memperbarui barang'));
       }
 
       setBarang(updated);
@@ -92,8 +103,7 @@ export default function DetailBarang() {
       }
 
       if (!response.ok) {
-        const errData = await response.json();
-        throw new Error(errData.message || 'Gagal menghapus barang');
+        throw new Error(ambilPesan(await response.json(), 'Gagal menghapus barang'));
       }
 
       alert('Barang berhasil dihapus!');
@@ -104,156 +114,117 @@ export default function DetailBarang() {
   };
 
   if (loading) {
-    return <p className="text-center text-gray-500 mt-10">Memuat detail barang...</p>;
+    return <p className="text-center text-muted my-5">Memuat detail barang...</p>;
   }
 
   if (error || !barang) {
     return (
-      <div className="text-center mt-10">
-        <p className="text-red-600 mb-4">{error || 'Barang tidak ditemukan'}</p>
-        <Link to="/barang" className="text-blue-600 hover:underline">
-          &larr; Kembali ke daftar barang
-        </Link>
-      </div>
+      <main className="container my-5 text-center">
+        <p className="text-danger">{error || 'Barang tidak ditemukan'}</p>
+        <Link to="/barang">&larr; Kembali ke Semua Barang</Link>
+      </main>
     );
   }
 
   return (
-    <div className="max-w-3xl mx-auto bg-white p-6 rounded-xl shadow-md border border-gray-100">
-      <Link to="/barang" className="text-sm text-blue-600 hover:underline inline-block mb-4">
+    <main className="container my-4">
+      <Link to="/barang" className="d-inline-block mb-3">
         &larr; Kembali ke Semua Barang
       </Link>
 
       {!isEditing ? (
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-          <div>
-            <img
-              src={barang.gambar || '/images/headset.jpg'}
-              alt={barang.nama}
-              className="w-full h-64 object-cover rounded-lg border border-gray-200"
-            />
-          </div>
-
-          <div className="flex flex-col justify-between">
-            <div>
-              <span className="inline-block px-2.5 py-1 text-xs font-semibold bg-blue-50 text-blue-600 rounded-full mb-2">
-                {barang.kategori}
-              </span>
-              <h1 className="text-2xl font-bold text-gray-800">{barang.nama}</h1>
-              <p className="text-2xl font-bold text-green-600 mt-2">
-                Rp {Number(barang.harga).toLocaleString('id-ID')}
-              </p>
-
-              <div className="mt-4 space-y-2 text-sm text-gray-600">
-                <p>
-                  <span className="font-semibold text-gray-800">Kondisi:</span> {barang.kondisi}
-                </p>
-                <p>
-                  <span className="font-semibold text-gray-800">Lokasi COD:</span>{' '}
-                  {barang.lokasiCod}
-                </p>
-                <p>
-                  <span className="font-semibold text-gray-800">Kontak Penjual:</span>{' '}
-                  {barang.kontak}
-                </p>
-                <p className="pt-2 text-gray-700 leading-relaxed">{barang.deskripsi}</p>
-              </div>
+        <div className="card shadow-sm">
+          <div className="card-body row g-4">
+            <div className="col-md-5">
+              <img
+                src={barang.gambar || '/images/headset.jpg'}
+                alt={barang.nama}
+                className="w-100 rounded border"
+                style={{ maxHeight: '360px', objectFit: 'cover' }}
+              />
             </div>
 
-            <div className="mt-6 pt-4 border-t border-gray-100 flex flex-wrap gap-3">
-              <button
-                onClick={() => setIsEditing(true)}
-                className="px-4 py-2 text-sm bg-amber-500 hover:bg-amber-600 text-white font-medium rounded-lg transition"
-              >
-                Edit Barang (PATCH)
-              </button>
-              <button
-                onClick={handleDelete}
-                className="px-4 py-2 text-sm bg-red-600 hover:bg-red-700 text-white font-medium rounded-lg transition"
-              >
-                Hapus Barang (DELETE)
-              </button>
+            <div className="col-md-7">
+              <span className="badge bg-primary-subtle text-primary me-2">{barang.kategori}</span>
+              <span className="badge bg-secondary">{barang.status}</span>
+              <h2 className="fw-bold mt-2">{barang.nama}</h2>
+              <p className="text-success fw-bold fs-4">
+                {formatRupiah(barang.harga)}
+                {barang.negosiasi && <small className="text-muted fw-normal fs-6"> (bisa nego)</small>}
+              </p>
+
+              <p className="mb-1"><strong>Kondisi:</strong> {barang.kondisi}</p>
+              <p className="mb-1"><strong>Lokasi COD:</strong> {barang.lokasi}</p>
+              <p className="mb-3">
+                <strong>Kontak Penjual:</strong> {barang.kontak || 'Belum diisi'}
+              </p>
+              <p>{barang.deskripsi}</p>
+
+              <div className="d-flex flex-wrap gap-2 border-top pt-3">
+                <button type="button" onClick={mulaiEdit} className="btn btn-warning">
+                  Edit Barang
+                </button>
+                <button type="button" onClick={handleDelete} className="btn btn-danger">
+                  Hapus Barang
+                </button>
+              </div>
             </div>
           </div>
         </div>
       ) : (
-        <form onSubmit={handleUpdate} className="space-y-4">
-          <h2 className="text-xl font-bold text-gray-800">Edit Detail Barang</h2>
+        <form onSubmit={handleUpdate} className="card shadow-sm">
+          <div className="card-body row g-3">
+            <h2 className="h4 fw-bold mb-0">Edit Detail Barang</h2>
 
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">Nama Barang</label>
-            <input
-              type="text"
-              required
-              value={editForm.nama}
-              onChange={(e) => setEditForm({ ...editForm, nama: e.target.value })}
-              className="w-full px-3 py-2 border border-gray-300 rounded-lg"
-            />
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">Harga (Rp)</label>
-              <input
-                type="number"
-                required
-                value={editForm.harga}
-                onChange={(e) => setEditForm({ ...editForm, harga: e.target.value })}
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg"
-              />
+            <div className="col-12">
+              <label htmlFor="nama" className="form-label fw-semibold">Nama Barang</label>
+              <input id="nama" name="nama" type="text" required minLength={3}
+                className="form-control" value={editForm.nama} onChange={handleChange} />
             </div>
 
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">Kondisi</label>
-              <input
-                type="text"
-                required
-                value={editForm.kondisi}
-                onChange={(e) => setEditForm({ ...editForm, kondisi: e.target.value })}
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg"
-              />
+            <div className="col-md-6">
+              <label htmlFor="harga" className="form-label fw-semibold">Harga (Rp)</label>
+              <input id="harga" name="harga" type="number" required min={0}
+                className="form-control" value={editForm.harga} onChange={handleChange} />
             </div>
-          </div>
 
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">Lokasi COD</label>
-            <input
-              type="text"
-              required
-              value={editForm.lokasiCod}
-              onChange={(e) => setEditForm({ ...editForm, lokasiCod: e.target.value })}
-              className="w-full px-3 py-2 border border-gray-300 rounded-lg"
-            />
-          </div>
+            <div className="col-md-6">
+              <label htmlFor="kondisi" className="form-label fw-semibold">Kondisi</label>
+              <select id="kondisi" name="kondisi" required
+                className="form-select" value={editForm.kondisi} onChange={handleChange}>
+                {KONDISI.map((k) => (
+                  <option key={k} value={k}>{k}</option>
+                ))}
+              </select>
+            </div>
 
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">Deskripsi</label>
-            <textarea
-              rows={3}
-              required
-              value={editForm.deskripsi}
-              onChange={(e) => setEditForm({ ...editForm, deskripsi: e.target.value })}
-              className="w-full px-3 py-2 border border-gray-300 rounded-lg"
-            />
-          </div>
+            <div className="col-md-6">
+              <label htmlFor="lokasi" className="form-label fw-semibold">Lokasi COD</label>
+              <input id="lokasi" name="lokasi" type="text" required
+                className="form-control" value={editForm.lokasi} onChange={handleChange} />
+            </div>
 
-          <div className="flex gap-3">
-            <button
-              type="submit"
-              className="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white font-medium rounded-lg"
-            >
-              Simpan Perubahan
-            </button>
-            <button
-              type="button"
-              onClick={() => setIsEditing(false)}
-              className="px-4 py-2 bg-gray-200 hover:bg-gray-300 text-gray-800 font-medium rounded-lg"
-            >
-              Batal
-            </button>
+            <div className="col-md-6">
+              <label htmlFor="kontak" className="form-label fw-semibold">Kontak WhatsApp</label>
+              <input id="kontak" name="kontak" type="text" maxLength={30}
+                className="form-control" value={editForm.kontak} onChange={handleChange} />
+            </div>
+
+            <div className="col-12">
+              <label htmlFor="deskripsi" className="form-label fw-semibold">Deskripsi</label>
+              <textarea id="deskripsi" name="deskripsi" rows={3} required maxLength={500}
+                className="form-control" value={editForm.deskripsi} onChange={handleChange} />
+            </div>
+
+            <div className="col-12 d-flex gap-2">
+              <button type="submit" className="btn btn-primary">Simpan Perubahan</button>
+              <button type="button" onClick={() => setIsEditing(false)} className="btn btn-secondary">
+                Batal
+              </button>
+            </div>
           </div>
         </form>
       )}
-    </div>
+    </main>
   );
 }
