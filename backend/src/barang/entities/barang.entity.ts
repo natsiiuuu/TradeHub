@@ -12,5 +12,6 @@ export class Barang {
   deskripsi: string;
   gambar: string;
   penjual: string;
+  kontak: string;
   tanggalPosting: string;
 }

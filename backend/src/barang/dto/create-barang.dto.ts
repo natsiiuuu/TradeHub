@@ -60,4 +60,9 @@ export class CreateBarangDto {
   @IsOptional()
   @IsString()
   penjual?: string;
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(30)
+  kontak?: string;
 }

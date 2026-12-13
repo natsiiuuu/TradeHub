@@ -26,6 +26,7 @@ model Barang {
   deskripsi      String       @default("")
   gambar         String       @default("")
   penjual        String       @default("Fattan")
+  kontak         String       @default("")
   tanggalPosting DateTime     @default(now())
   updatedAt      DateTime     @updatedAt
 
