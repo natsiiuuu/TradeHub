@@ -21,6 +21,7 @@ React (Vite), React Router, Bootstrap 5, Axios, NestJS, class-validator.
 - Detail barang, tambah barang, ubah status, hapus barang
 - Rekomendasi barang dari API eksternal (DummyJSON) dengan state loading, sukses, dan error
 - Backend REST dengan validasi DTO serta penanganan error 404 dan 409
+- Isi form jual barang dari teks bebas dengan AI (hasilnya draf, disimpan setelah pengguna menekan tombol)
 
 ## Endpoint Backend
 | Method | Path | Fungsi |
@@ -30,8 +31,12 @@ React (Vite), React Router, Bootstrap 5, Axios, NestJS, class-validator.
 | POST | /barang | Tambah barang (400 jika tidak valid, 409 jika duplikat) |
 | PATCH | /barang/:id | Ubah sebagian data |
 | DELETE | /barang/:id | Hapus barang (204) |
+| POST | /ai/draf-barang | Ubah teks iklan menjadi draf form (perlu login, tidak menyimpan data) |
 
 ## Cara Menjalankan
+Salin `backend/.env.example` menjadi `backend/.env`, lalu isi nilainya. Fitur AI memerlukan
+`AI_API_KEY` dari https://console.groq.com. Key hanya dibaca backend.
+
 Backend:
 ```
 cd backend
