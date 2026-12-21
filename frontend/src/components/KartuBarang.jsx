@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom';
 import { formatRupiah } from '../utils/barangHelper';
+import GambarBarang from './GambarBarang';
 
 export default function KartuBarang(props) {
   const data = props.barang || props.item || props.data || props;
@@ -17,8 +18,8 @@ export default function KartuBarang(props) {
 
   return (
     <div className="card h-100 shadow-sm border-0">
-      <img
-        src={data.gambar || '/images/headset.jpg'}
+      <GambarBarang
+        src={data.gambar}
         alt={data.nama}
         width="400"
         height="200"

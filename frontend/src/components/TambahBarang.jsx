@@ -15,7 +15,7 @@ export default function TambahBarang() {
     negosiasi: false,
     kontak: '',
     deskripsi: '',
-    gambar: '/images/headset.jpg',
+    gambar: '',
   });
   // null = belum ada draf; selain itu berisi field yang diisi dan yang perlu dicek
   const [infoDraf, setInfoDraf] = useState(null);
@@ -209,7 +209,7 @@ export default function TambahBarang() {
               name="gambar"
               value={formData.gambar}
               onChange={handleChange}
-              placeholder="/images/kalkulator.jpg"
+              placeholder="Contoh: /images/kalkulator.jpg (kosongkan bila belum ada foto)"
               className="form-control"
             />
           </div>

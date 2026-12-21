@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { API_BASE_URL, getAuthHeaders } from '../utils/auth';
 import { formatRupiah } from '../utils/barangHelper';
+import GambarBarang from '../components/GambarBarang';
 import { KONDISI } from '../utils/drafAi';
 
 // Field yang bisa diubah, namanya sama dengan UpdateBarangDto di backend
@@ -136,8 +137,8 @@ export default function DetailBarang() {
         <div className="card shadow-sm">
           <div className="card-body row g-4">
             <div className="col-md-5">
-              <img
-                src={barang.gambar || '/images/headset.jpg'}
+              <GambarBarang
+                src={barang.gambar}
                 alt={barang.nama}
                 className="w-100 rounded border"
                 style={{ maxHeight: '360px', objectFit: 'cover' }}
