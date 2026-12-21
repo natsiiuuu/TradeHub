@@ -5,10 +5,12 @@ import {
   IsNotEmpty,
   IsOptional,
   IsString,
+  Matches,
   MaxLength,
   Min,
   MinLength,
 } from 'class-validator';
+import { POLA_GAMBAR } from '../../gambar/cloudinary.utils';
 
 export const KATEGORI = [
   'Akademik',
@@ -55,6 +57,9 @@ export class CreateBarangDto {
 
   @IsOptional()
   @IsString()
+  @Matches(POLA_GAMBAR, {
+    message: 'gambar harus hasil unggahan foto atau path /images/ bawaan',
+  })
   gambar?: string;
 
   @IsOptional()

@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { API_BASE_URL, getAuthHeaders } from '../utils/auth';
 import { KATEGORI, KONDISI, terapkanDraf } from '../utils/drafAi';
 import IsiDenganAi from './IsiDenganAi';
+import UnggahGambar from './UnggahGambar';
 
 export default function TambahBarang() {
   const navigate = useNavigate();
@@ -21,6 +22,7 @@ export default function TambahBarang() {
   const [infoDraf, setInfoDraf] = useState(null);
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
+  const [mengunggah, setMengunggah] = useState(false);
 
   const handleChange = (e) => {
     const { name, type, value, checked } = e.target;
@@ -202,15 +204,11 @@ export default function TambahBarang() {
           </div>
 
           <div className="col-12">
-            <label htmlFor="gambar" className="form-label fw-semibold">URL / Path Gambar</label>
-            <input
-              id="gambar"
-              type="text"
-              name="gambar"
+            <UnggahGambar
               value={formData.gambar}
-              onChange={handleChange}
-              placeholder="Contoh: /images/kalkulator.jpg (kosongkan bila belum ada foto)"
-              className="form-control"
+              onChange={(url) => setFormData((prev) => ({ ...prev, gambar: url }))}
+              onSibuk={setMengunggah}
+              alt={formData.nama || 'Foto barang'}
             />
           </div>
 
@@ -233,8 +231,8 @@ export default function TambahBarang() {
             {error && (
               <div className="alert alert-danger py-2" role="alert">{error}</div>
             )}
-            <button type="submit" disabled={loading} className="btn btn-primary w-100 fw-semibold">
-              {loading ? 'Menyimpan...' : 'Pasang Iklan Barang'}
+            <button type="submit" disabled={loading || mengunggah} className="btn btn-primary w-100 fw-semibold">
+              {loading ? 'Menyimpan...' : mengunggah ? 'Menunggu foto terunggah...' : 'Pasang Iklan Barang'}
             </button>
           </div>
         </div>

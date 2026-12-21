@@ -3,6 +3,7 @@ import { Link, useNavigate, useParams } from 'react-router-dom';
 import { API_BASE_URL, getAuthHeaders } from '../utils/auth';
 import { formatRupiah } from '../utils/barangHelper';
 import GambarBarang from '../components/GambarBarang';
+import UnggahGambar from '../components/UnggahGambar';
 import { KONDISI } from '../utils/drafAi';
 
 // Field yang bisa diubah, namanya sama dengan UpdateBarangDto di backend
@@ -13,6 +14,7 @@ const keEditForm = (barang) => ({
   lokasi: barang.lokasi ?? '',
   kontak: barang.kontak ?? '',
   deskripsi: barang.deskripsi ?? '',
+  gambar: barang.gambar ?? '',
 });
 
 const ambilPesan = (data, cadangan) =>
@@ -27,6 +29,7 @@ export default function DetailBarang() {
   const [error, setError] = useState('');
   const [isEditing, setIsEditing] = useState(false);
   const [editForm, setEditForm] = useState(keEditForm({}));
+  const [mengunggah, setMengunggah] = useState(false);
 
   useEffect(() => {
     const fetchDetail = async () => {
@@ -217,8 +220,19 @@ export default function DetailBarang() {
                 className="form-control" value={editForm.deskripsi} onChange={handleChange} />
             </div>
 
+            <div className="col-12">
+              <UnggahGambar
+                value={editForm.gambar}
+                onChange={(url) => setEditForm((prev) => ({ ...prev, gambar: url }))}
+                onSibuk={setMengunggah}
+                alt={editForm.nama || 'Foto barang'}
+              />
+            </div>
+
             <div className="col-12 d-flex gap-2">
-              <button type="submit" className="btn btn-primary">Simpan Perubahan</button>
+              <button type="submit" disabled={mengunggah} className="btn btn-primary">
+                {mengunggah ? 'Menunggu foto terunggah...' : 'Simpan Perubahan'}
+              </button>
               <button type="button" onClick={() => setIsEditing(false)} className="btn btn-secondary">
                 Batal
               </button>
