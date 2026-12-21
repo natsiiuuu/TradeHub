@@ -7,7 +7,7 @@ function Hero({ pencarian, onCari }) {
         <div className="row align-items-center g-4">
           <div className="col-12 col-lg-7">
             <span className="badge bg-warning text-dark mb-2">Khusus Mahasiswa</span>
-            <h1 className="display-5 fw-bold">Jual beli barang bekas antar mahasiswa</h1>
+            <h1 className="display-5 fw-bold">Marketplace Mahasiswa: Hemat, Cepat, Dekat</h1>
             <p className="lead mb-4">
               Cari buku, elektronik, hingga perlengkapan kos dengan harga bersahabat.
             </p>

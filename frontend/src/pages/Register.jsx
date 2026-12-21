@@ -47,7 +47,7 @@ export default function Register() {
             <div className="card-body p-4">
               <h3 className="card-title fw-bold mb-1">Daftar Akun TradeHub</h3>
               <p className="text-muted small mb-4">
-                Buat akun mahasiswa untuk mulai bertransaksi COD di kampus.
+                Buat akun untuk mulai bertransaksi.
               </p>
 
               {error && (
