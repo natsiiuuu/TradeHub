@@ -1,7 +1,7 @@
 import Hero from '../components/Hero'
 import KategoriList from '../components/KategoriList'
 import DaftarBarang from '../components/DaftarBarang'
-import BarangDariApi from '../components/BarangDariApi'
+import RekomendasiBuku from '../components/RekomendasiBuku'
 
 function Beranda({ pencarian, onCari, kategoriAktif, onPilihKategori, daftar, adaData, loading, error, onCobaLagi }) {
   return (
@@ -14,8 +14,9 @@ function Beranda({ pencarian, onCari, kategoriAktif, onPilihKategori, daftar, ad
         <h4 className="text-tradehub fw-bold mb-3">Barang Terbaru</h4>
         <DaftarBarang daftar={daftar} adaData={adaData} loading={loading} error={error} onCobaLagi={onCobaLagi} />
 
-        <h4 className="text-tradehub fw-bold mt-5 mb-3">Rekomendasi Barang dari Katalog Luar</h4>
-        <BarangDariApi />
+        <h4 className="text-tradehub fw-bold mt-5 mb-1">Rekomendasi Buku Kuliah</h4>
+        <p className="text-muted small mb-3">Buku referensi per topik dari katalog Open Library.</p>
+        <RekomendasiBuku />
       </main>
     </>
   )

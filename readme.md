@@ -19,7 +19,7 @@ React (Vite), React Router, Bootstrap 5, Axios, NestJS, class-validator.
 ## Fitur
 - Daftar, pencarian, dan filter kategori barang
 - Detail barang, tambah barang, ubah status, hapus barang
-- Rekomendasi barang dari API eksternal (DummyJSON) dengan state loading, sukses, dan error
+- Rekomendasi buku kuliah per topik dari API eksternal Open Library dengan state loading, sukses, dan error
 - Backend REST dengan validasi DTO serta penanganan error 404 dan 409
 - Isi form jual barang dari teks bebas dengan AI (hasilnya draf, disimpan setelah pengguna menekan tombol)
 
