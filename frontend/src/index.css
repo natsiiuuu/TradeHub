@@ -21,6 +21,41 @@ body {
     background: linear-gradient(135deg, #1f4e79 0%, #2e7bbf 100%);
 }
 
+/* Kolom pencarian melebar, tombol Cari hanya selebar isinya */
+.hero-cari {
+    max-width: 560px;
+}
+
+.hero-cari .btn {
+    flex: 0 0 auto;
+}
+
+/* Ilustrasi 2x2 ikon kategori di sisi kanan hero (desktop saja) */
+.hero-ilustrasi {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+    max-width: 250px;
+}
+
+.hero-ilustrasi-tile {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    aspect-ratio: 4 / 3;
+    border-radius: 14px;
+    background-color: rgba(255, 255, 255, 0.12);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    font-size: 0.8rem;
+    font-weight: 600;
+}
+
+.hero-ilustrasi-tile i {
+    font-size: 1.8rem;
+    color: #ffc107;
+}
+
 /*KATEGORI */
 
 .kategori-tile {

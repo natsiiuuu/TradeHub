@@ -1,5 +1,13 @@
 import { Link } from 'react-router-dom'
 
+// Ilustrasi sederhana dari ikon kategori, mengisi ruang kosong di kanan hero
+const ilustrasi = [
+  { ikon: 'bi-book', label: 'Buku' },
+  { ikon: 'bi-headset', label: 'Elektronik' },
+  { ikon: 'bi-handbag', label: 'Fashion' },
+  { ikon: 'bi-house-door', label: 'Perlengkapan kos' },
+]
+
 function Hero({ pencarian, onCari }) {
   return (
     <section className="hero text-white py-5">
@@ -11,23 +19,29 @@ function Hero({ pencarian, onCari }) {
             <p className="lead mb-4">
               Cari buku, elektronik, hingga perlengkapan kos dengan harga bersahabat.
             </p>
-            <div className="row g-2">
-              <div className="col-12 col-sm-8">
-                <input type="search" className="form-control form-control-lg"
-                  placeholder="Cari barang..." value={pencarian}
-                  onChange={(e) => onCari(e.target.value)} />
-              </div>
-              <div className="col-12 col-sm-4">
-                <Link to="/barang" className="btn btn-warning btn-lg w-100 fw-bold">
-                  <i className="bi bi-search"></i> Cari
-                </Link>
-              </div>
+            <div className="input-group input-group-lg hero-cari">
+              <input type="search" className="form-control"
+                placeholder="Cari barang..." aria-label="Cari barang" value={pencarian}
+                onChange={(e) => onCari(e.target.value)} />
+              <Link to="/barang" className="btn btn-warning fw-bold px-4">
+                <i className="bi bi-search" aria-hidden="true"></i> Cari
+              </Link>
             </div>
           </div>
-          <div className="col-12 col-lg-5 text-lg-end">
-            <Link to="/jual" className="btn btn-outline-light btn-lg">
-              <i className="bi bi-plus-circle"></i> Jual Barangmu
-            </Link>
+          <div className="col-12 col-lg-5">
+            <div className="hero-ilustrasi d-none d-lg-grid ms-auto mb-3" aria-hidden="true">
+              {ilustrasi.map((item) => (
+                <div key={item.label} className="hero-ilustrasi-tile">
+                  <i className={`bi ${item.ikon}`}></i>
+                  <span>{item.label}</span>
+                </div>
+              ))}
+            </div>
+            <div className="text-lg-end">
+              <Link to="/jual" className="btn btn-outline-light btn-lg">
+                <i className="bi bi-plus-circle"></i> Jual Barangmu
+              </Link>
+            </div>
           </div>
         </div>
       </div>
