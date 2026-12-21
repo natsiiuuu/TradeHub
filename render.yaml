@@ -1,0 +1,48 @@
+# Blueprint Render: backend NestJS + frontend statis. Database memakai Neon.
+services:
+  - type: web
+    name: tradehub-api
+    runtime: node
+    plan: free
+    region: singapore
+    rootDir: backend
+    # prisma dan nest CLI ada di devDependencies. Migrasi berjalan di tahap build
+    # karena preDeployCommand tidak tersedia di paket gratis.
+    buildCommand: npm ci --include=dev && npm run build && npm run migrate:deploy
+    startCommand: npm run start:prod
+    healthCheckPath: /
+    envVars:
+      - key: NODE_VERSION
+        value: "24"
+      - key: NODE_ENV
+        value: production
+      - key: DATABASE_URL
+        sync: false
+      - key: JWT_SECRET
+        generateValue: true
+      - key: CORS_ORIGIN
+        sync: false
+      - key: TRUST_PROXY_HOPS
+        value: "1"
+      - key: AI_API_KEY
+        sync: false
+      - key: AI_API_URL
+        value: https://api.groq.com/openai/v1/chat/completions
+      - key: AI_MODEL
+        value: openai/gpt-oss-20b
+
+  - type: web
+    name: tradehub-web
+    runtime: static
+    rootDir: frontend
+    buildCommand: npm ci --include=dev && npm run build
+    staticPublishPath: ./dist
+    envVars:
+      - key: NODE_VERSION
+        value: "24"
+      - key: VITE_API_BASE_URL
+        sync: false
+    routes:
+      - type: rewrite
+        source: /*
+        destination: /index.html
