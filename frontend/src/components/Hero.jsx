@@ -1,11 +1,10 @@
 import { Link } from 'react-router-dom'
 
-// Ilustrasi sederhana dari ikon kategori, mengisi ruang kosong di kanan hero
-const ilustrasi = [
-  { ikon: 'bi-book', label: 'Buku' },
-  { ikon: 'bi-headset', label: 'Elektronik' },
-  { ikon: 'bi-handbag', label: 'Fashion' },
-  { ikon: 'bi-house-door', label: 'Perlengkapan kos' },
+// Cara kerja TradeHub, ditampilkan sebagai kartu langkah di sisi kanan hero
+const langkah = [
+  { judul: 'Cari Barang', deskripsi: 'Filter sesuai kategori & lokasi kos/kampus' },
+  { judul: 'Sepakati Harga & Titik Temu', deskripsi: 'Hubungi penjual langsung tanpa perantara' },
+  { judul: 'Terima & Bayar dengan Aman', deskripsi: 'Selesaikan transaksi via COD atau transfer sesuai kesepakatan' },
 ]
 
 function Hero({ pencarian, onCari }) {
@@ -28,19 +27,29 @@ function Hero({ pencarian, onCari }) {
               </Link>
             </div>
           </div>
+
           <div className="col-12 col-lg-5">
-            <div className="hero-ilustrasi d-none d-lg-grid ms-auto mb-3" aria-hidden="true">
-              {ilustrasi.map((item) => (
-                <div key={item.label} className="hero-ilustrasi-tile">
-                  <i className={`bi ${item.ikon}`}></i>
-                  <span>{item.label}</span>
-                </div>
-              ))}
-            </div>
-            <div className="text-lg-end">
-              <Link to="/jual" className="btn btn-outline-light btn-lg">
-                <i className="bi bi-plus-circle"></i> Jual Barangmu
-              </Link>
+            <div className="hero-langkah ms-lg-auto">
+              <h2 className="h5 fw-bold mb-3">Transaksi Aman dalam 3 Langkah</h2>
+
+              <ol className="list-unstyled d-flex flex-column gap-2 mb-0">
+                {langkah.map((item, i) => (
+                  <li key={item.judul} className="hero-langkah-item d-flex align-items-center gap-3">
+                    <span className="hero-langkah-nomor" aria-hidden="true">{i + 1}</span>
+                    <div>
+                      <div className="fw-bold">{item.judul}</div>
+                      <div className="small hero-langkah-deskripsi">{item.deskripsi}</div>
+                    </div>
+                  </li>
+                ))}
+              </ol>
+
+              <div className="hero-langkah-cta d-flex flex-wrap justify-content-between align-items-center gap-2 mt-3 pt-3">
+                <span className="small fw-semibold">Punya barang nganggur?</span>
+                <Link to="/jual" className="btn btn-outline-light btn-sm fw-semibold">
+                  <i className="bi bi-plus-circle" aria-hidden="true"></i> Jual Barangmu
+                </Link>
+              </div>
             </div>
           </div>
         </div>
