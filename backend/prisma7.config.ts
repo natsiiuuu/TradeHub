@@ -9,6 +9,8 @@ export default defineConfig({
     path: "prisma/migrations",
   },
   datasource: {
-    url: process.env["DATABASE_URL"],
+    // Migrasi memakai koneksi direct (Neon tanpa -pooler). Aplikasi tetap memakai
+    // DATABASE_URL lewat PrismaService. Tanpa DIRECT_URL, keduanya sama.
+    url: process.env["DIRECT_URL"] || process.env["DATABASE_URL"],
   },
 });
